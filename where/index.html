@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Where's N6CBL — live portable APRS position for the N6CBL-7 handheld. Home-area beacons are not shown.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://n6cbl.radio/where/">
+  <meta property="og:title" content="Where's N6CBL — N6CBL.radio">
+  <meta property="og:description" content="Live portable APRS position for N6CBL-7. Fixes inside the home geofence are dropped before the page is drawn.">
+  <meta property="og:image" content="https://n6cbl.radio/images/n6cbl-logo-full.JPG">
+  <meta property="og:image:width" content="1536">
+  <meta property="og:image:height" content="1024">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@camgablex">
+  <meta name="twitter:image" content="https://n6cbl.radio/images/n6cbl-logo-full.JPG">
+  <title>Where's N6CBL &mdash; N6CBL.radio</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header>
+    <div class="site-id">
+      <a href="/">
+        <div class="callsign-row">
+          <div class="callsign">N6CBL</div>
+          <img src="/flag-us.svg" alt="United States flag" class="flag" width="72" height="38">
+        </div>
+        <div class="site-sub">
+          <span class="domain">N6CBL.radio</span>
+          <span class="grid-sq">DM03tu</span>
+        </div>
+      </a>
+    </div>
+    <div class="header-meta">
+      <span id="header-stat">LAST ACTIVATION &mdash;</span>
+      <span>N6CBL.radio &mdash; /WHERE/</span>
+    </div>
+  </header>
+
+  <div class="layout-body">
+
+    <nav class="sidenav" aria-label="Site navigation">
+
+      <div class="sidenav-section">
+        <div class="sidenav-label">Navigation</div>
+        <ul class="nav-tree">
+          <li class="nav-item">
+            <a href="/">
+              <span class="nav-path">/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/log/">
+              <span class="nav-path">/log/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/log/stats/">
+              <span class="nav-path" aria-label="/log/stats/">&#x21B3; stats/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/log/atlas/">
+              <span class="nav-path" aria-label="/log/atlas/">&#x21B3; atlas/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/where/" aria-current="page">
+              <span class="nav-path">/where/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/blog/">
+              <span class="nav-path">/blog/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/station/">
+              <span class="nav-path">/station/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/qsl/">
+              <span class="nav-path">/qsl/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/propagation/">
+              <span class="nav-path">/propagation/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/tools/">
+              <span class="nav-path">/tools/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/tools/ham/">
+              <span class="nav-path" aria-label="/tools/ham/">&#x21B3; ham/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/tools/uav/">
+              <span class="nav-path" aria-label="/tools/uav/">&#x21B3; uav/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/tools/uav/x/">
+              <span class="nav-path" aria-label="/tools/uav/x/">&#x21B3; uav/x/</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/design/">
+              <span class="nav-path">/design/</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidenav-section">
+        <div class="sidenav-label">Profiles</div>
+        <ul class="sidenav-links">
+          <li>
+            <a href="https://www.qrz.com/db/N6CBL" target="_blank" rel="noopener">
+              <span class="link-label">QRZ.com/N6CBL</span>
+              <span class="link-arrow">&#8599;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://pota.app/#/profile/N6CBL" target="_blank" rel="noopener">
+              <span class="link-label">POTA / N6CBL</span>
+              <span class="link-arrow">&#8599;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.thingiverse.com/1iggy2/designs" target="_blank" rel="noopener">
+              <span class="link-label">Thingiverse / 1iggy2</span>
+              <span class="link-arrow">&#8599;</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://x.com/camgablex" target="_blank" rel="noopener">
+              <span class="link-label">X / @camgablex</span>
+              <span class="link-arrow">&#8599;</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidenav-section">
+        <div class="sidenav-label">My Station</div>
+        <dl class="sidenav-dl">
+          <dt>Radio</dt>
+          <dd>Elecraft KX2</dd>
+          <dt>Antenna</dt>
+          <dd>Chameleon SS-17</dd>
+          <dt>Power</dt>
+          <dd>Bioenno LiFePO4</dd>
+          <dt>Mode</dt>
+          <dd>SSB &middot; FT8 &middot; CW study</dd>
+          <dt>QTH</dt>
+          <dd>DM03tu</dd>
+        </dl>
+      </div>
+
+      <div class="sidenav-section sidenav-section--op">
+        <div class="op-card">
+          <div class="op-callsign">N6CBL</div>
+          <div class="op-name">Cameron Gable</div>
+          <div class="op-meta">
+            <span>FCC General Class</span>
+            <span>DM03tu &middot; Los Angeles, CA</span>
+          </div>
+        </div>
+      </div>
+
+    </nav>
+
+    <main id="main" class="main-content where-page">
+
+      <section aria-labelledby="where-heading">
+        <div class="section-label split">
+          <span id="where-heading">Portable APRS</span>
+          <span id="where-status" class="section-tag">feed idle</span>
+        </div>
+        <p id="where-summary" class="where-summary is-empty">No recent beacon</p>
+        <div class="table-scroll">
+          <table class="where-facts" id="where-facts" hidden>
+            <tbody id="where-facts-body"></tbody>
+          </table>
+        </div>
+        <p class="where-note" id="where-note">
+          Tracked N6CBL-7, the TH-D75A handheld.
+          A fix older than 12 h is not shown.
+          Fixes inside the home geofence are dropped before this page is drawn, and that area is not published.
+          Data: <a href="https://aprs.fi/" target="_blank" rel="noopener">aprs.fi</a>.
+        </p>
+        <noscript>
+          <p class="where-note">JavaScript is off, so this page cannot read the position feed. The line above is the empty state.</p>
+        </noscript>
+      </section>
+
+      <section aria-labelledby="where-map-heading">
+        <div class="section-label split">
+          <span id="where-map-heading">Map <span id="where-zoom"></span></span>
+          <span class="where-controls" id="where-controls" hidden>
+            <button type="button" id="where-zin">Zoom in</button>
+            <button type="button" id="where-zout">Zoom out</button>
+            <button type="button" id="where-fit">Fit trail</button>
+          </span>
+        </div>
+        <p id="where-empty" class="where-empty">No recent beacon</p>
+        <div id="where-map" class="where-map" hidden role="img" aria-label="Map of the latest beacon">
+          <div id="where-tiles" class="where-tiles"></div>
+          <svg id="where-overlay" class="where-overlay" aria-hidden="true"></svg>
+        </div>
+        <p class="where-attrib">
+          Map &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.
+          Position data from <a href="https://aprs.fi/" target="_blank" rel="noopener">aprs.fi</a>.
+        </p>
+      </section>
+
+      <section id="where-trail" aria-labelledby="where-trail-heading" hidden>
+        <div class="section-label split">
+          <span id="where-trail-heading">Trail</span>
+          <span id="where-trail-meta" class="log-count">0 points</span>
+        </div>
+        <div class="table-scroll">
+          <table class="where-track">
+            <thead>
+              <tr>
+                <th>Heard</th>
+                <th>Call</th>
+                <th>Grid</th>
+                <th>Position</th>
+                <th>Speed</th>
+              </tr>
+            </thead>
+            <tbody id="where-trail-body"></tbody>
+          </table>
+        </div>
+        <p class="where-note">
+          aprs.fi returns the latest fix only.
+          The rows above are fixes this page has already fetched, kept at the edge for up to 12 h (48 points per callsign), and only outside the home geofence.
+        </p>
+      </section>
+
+      <section aria-labelledby="where-book-heading">
+        <div class="section-label" id="where-book-heading">From the book</div>
+        <p class="where-note">
+          This page is the handheld beacon.
+          Operating positions from the published QRZ log are on the <a href="/log/atlas/">QSO atlas</a>.
+          The contact list is the <a href="/log/">QSO log</a>.
+        </p>
+      </section>
+
+    </main>
+
+  </div><!-- /.layout-body -->
+
+  <footer>
+    <div>
+      <span>Cameron Gable &mdash; N6CBL.radio</span>
+      <span>ALL RIGHTS RESERVED</span>
+    </div>
+    <div>
+      <a href="https://www.qrz.com/db/N6CBL" target="_blank" rel="noopener">CONTACT VIA QRZ &#8599;</a>
+    </div>
+    <div class="footer-claude">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 13" width="18" height="15" aria-hidden="true">
+        <rect x="2" y="1" width="12" height="7" fill="#c8401a"/>
+        <rect x="0" y="3" width="2" height="3" fill="#c8401a"/>
+        <rect x="14" y="3" width="2" height="3" fill="#c8401a"/>
+        <rect x="5" y="2" width="2" height="3" fill="#0a0a0a"/>
+        <rect x="9" y="2" width="2" height="3" fill="#0a0a0a"/>
+        <rect x="3" y="8" width="2" height="5" fill="#c8401a"/>
+        <rect x="6" y="8" width="2" height="5" fill="#c8401a"/>
+        <rect x="9" y="8" width="2" height="5" fill="#c8401a"/>
+        <rect x="12" y="8" width="2" height="5" fill="#c8401a"/>
+      </svg>
+      <span>VIBE CODED WITH <a href="https://claude.ai/code" target="_blank" rel="noopener">CLAUDE CODE</a> AND <a href="https://openai.com/codex/" target="_blank" rel="noopener">CODEX</a></span>
+    </div>
+  </footer>
+
+  <script src="/site-chrome.js"></script>
+  <script src="/where/where.js"></script>
+</body>
+</html>

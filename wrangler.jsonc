@@ -13,7 +13,8 @@
     }
   ],
   "vars": {
-    "GITHUB_REPO": "1iggy2/N6CBL-radio"
+    "GITHUB_REPO": "1iggy2/N6CBL-radio",
+    "APRS_CALLS": "N6CBL-7"
   },
   "assets": {
     "directory": ".",

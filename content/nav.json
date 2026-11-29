@@ -5,6 +5,7 @@
     { "path": "/log/",         "label": "/log/" },
     { "path": "/log/stats/",   "label": "stats/",  "child": true },
     { "path": "/log/atlas/",   "label": "atlas/",  "child": true },
+    { "path": "/where/",       "label": "/where/" },
     { "path": "/blog/",        "label": "/blog/" },
     { "path": "/station/",     "label": "/station/" },
     { "path": "/qsl/",         "label": "/qsl/" },

@@ -971,6 +971,16 @@ footer a:hover { text-decoration: underline; }
 
 .stats-map-bar span:last-child { flex-shrink: 0; }
 
+/* The home map bar's last item is three links. `.stats-map-bar span` is
+   nowrap, which overflows a 320px viewport once "Where" is in the row.
+   This rule has to beat that selector, so it names both. */
+.stats-map-bar span.home-map-links {
+  white-space: normal;
+  flex-shrink: 1;
+  overflow: visible;
+  text-overflow: unset;
+}
+
 /* ── DESIGN LANGUAGE PAGE ───────────────────────────────────────────────────── */
 /* The wide column carries the doctrine itself, so unlike the other table
    geometries on this site it must survive to the phone; only the ordinal
@@ -2894,4 +2904,111 @@ section .uav-fig:last-of-type { margin-bottom: 12px; }
   overflow: visible;
   text-overflow: unset;
   overflow-wrap: anywhere;
+}
+
+/* ── /where/ portable APRS ───────────────────────────────────────────
+   The map is a position instrument: square corners, a rule, OSM tiles,
+   and a square marker. The facts table is the data; the map is the picture.
+─────────────────────────────────────────────────────────────────────── */
+.where-page { min-width: 0; }
+.where-page section { border-bottom: 1px solid var(--rule); }
+.where-page section:last-child { border-bottom: none; }
+
+.where-summary {
+  padding: 8px 12px 2px;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.where-summary.is-empty { color: var(--muted); }
+
+.where-note,
+.where-attrib {
+  padding: 8px 12px 12px;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.where-page a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.where-facts { table-layout: fixed; }
+.where-facts th {
+  width: 132px;
+  font-family: var(--mono);
+  color: var(--muted);
+}
+.where-facts td { overflow-wrap: anywhere; }
+
+.where-controls { display: flex; flex-wrap: wrap; gap: 12px; }
+/* Author `display: flex` beats the UA `[hidden]` rule, which would leave
+   the zoom controls on screen when there is no map. */
+.where-controls[hidden] { display: none; }
+.where-controls button {
+  font: inherit;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-bottom: 1px solid var(--black);
+  padding: 0;
+  cursor: pointer;
+}
+
+.where-empty {
+  padding: 14px 12px;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  color: var(--muted);
+}
+
+.where-map {
+  position: relative;
+  height: 420px;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--tint);
+  touch-action: none;
+  cursor: grab;
+}
+
+.where-tiles,
+.where-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.where-tiles img {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  display: block;
+}
+
+.where-track {
+  width: max-content;
+  min-width: 100%;
+}
+.where-track th,
+.where-track td {
+  white-space: nowrap;
+  font-family: var(--mono);
+}
+.where-time { color: var(--muted); }
+
+@media (max-width: 768px) {
+  .where-map { height: 260px; }
+  .where-facts th { width: 96px; }
 }

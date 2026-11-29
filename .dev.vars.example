@@ -1,0 +1,8 @@
+# Copy to .dev.vars for `npx wrangler dev`. .dev.vars is gitignored.
+# Do not put real values in this file. HOME_LAT and HOME_LON are the
+# apartment geofence center, decimal degrees. HOME_RADIUS_M is optional
+# and defaults to 1000 (meters) when empty.
+APRSFI_API_KEY=
+HOME_LAT=
+HOME_LON=
+HOME_RADIUS_M=

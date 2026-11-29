@@ -1,3 +1,14 @@
+import {
+  UPSTREAM_TIMEOUT_MS,
+  UPSTREAM_TTL_SECONDS,
+  TRACK_STORE_SECONDS,
+  backoffMs,
+  mergeTrack,
+  normalizeEntry,
+  planWhere,
+  publicPayload,
+} from './where-filter.js';
+
 const MAX_POST_BYTES = 32 * 1024;
 const MAX_PUBLISH_BYTES = 75 * 1024 * 1024;
 const MAX_REQUEST_BYTES = 100 * 1024 * 1024;
@@ -75,6 +86,13 @@ export default {
 
     if (url.pathname === '/api/space-weather') {
       return spaceWeather();
+    }
+
+    if (url.pathname === '/api/where') {
+      if (request.method !== 'GET') {
+        return json({ error: 'method not allowed' }, 405, { Allow: 'GET' });
+      }
+      return wherePosition(env);
     }
 
     if (url.pathname === '/api/pota-activations') {
@@ -185,6 +203,151 @@ function trimSpaceWeatherAlerts(data) {
       product_id: alert.product_id || alert.product || '',
       message: String(alert.message || '').slice(0, SPACE_WEATHER_ALERT_CHARS),
     }));
+}
+
+// Portable APRS for /where/. The browser only ever sees this JSON.
+// aprs.fi terms (https://aprs.fi/page/api): credit and link back, identify
+// this site in the User-Agent, fetch only when a visitor asks, cache the
+// result, back off when the upstream fails. There is no scheduled poll.
+// The API key stays in the Worker secret APRSFI_API_KEY. The upstream URL
+// carries that key, so this fetch is not put in the edge cache — only the
+// filtered track is. HOME_LAT / HOME_LON / HOME_RADIUS_M are secrets too.
+// Missing key or missing geofence publishes no positions.
+const WHERE_CACHE_URL = 'https://cache.internal/n6cbl-where-track';
+
+async function wherePosition(env) {
+  const now = Date.now();
+  const stored = await readWhereStore();
+  const plan = planWhere(env, stored, now);
+
+  if (plan.action === 'suppress') {
+    const missingKey = !(env && typeof env.APRSFI_API_KEY === 'string' && env.APRSFI_API_KEY.trim());
+    console.log(missingKey ? 'where: APRSFI_API_KEY unset' : 'where: home geofence unset or invalid');
+    return whereJson(publicPayload({
+      calls: plan.calls,
+      track: [],
+      nowMs: now,
+      upstreamOk: false,
+      reason: 'unconfigured',
+    }));
+  }
+
+  let record = stored || { points: [], fetchedAt: 0, nextFetchAt: 0, failCount: 0, upstreamOk: true };
+  let incoming = [];
+  if (plan.action === 'fetch') {
+    const result = await fetchAprs(plan.calls, env.APRSFI_API_KEY.trim());
+    if (result.ok) {
+      incoming = result.points;
+      record = {
+        points: record.points,
+        fetchedAt: now,
+        nextFetchAt: 0,
+        failCount: 0,
+        upstreamOk: true,
+      };
+    } else {
+      const failCount = (record.failCount || 0) + 1;
+      console.log('where: ' + result.error);
+      record = {
+        points: record.points,
+        fetchedAt: record.fetchedAt || 0,
+        nextFetchAt: now + backoffMs(failCount),
+        failCount,
+        upstreamOk: false,
+      };
+    }
+  }
+
+  const points = mergeTrack(record.points, incoming, plan.fence, now);
+  record.points = points;
+  await writeWhereStore(record);
+
+  return whereJson(publicPayload({
+    calls: plan.calls,
+    track: points,
+    nowMs: now,
+    upstreamOk: record.upstreamOk !== false,
+    reason: 'no-beacon',
+  }));
+}
+
+function whereJson(payload) {
+  return json(payload, 200, {
+    'Cache-Control': `public, max-age=${UPSTREAM_TTL_SECONDS}`,
+  });
+}
+
+async function readWhereStore() {
+  try {
+    const hit = await caches.default.match(new Request(WHERE_CACHE_URL));
+    if (!hit) return null;
+    const data = await hit.json();
+    if (!data || !Array.isArray(data.points)) return null;
+    return data;
+  } catch (err) {
+    console.log('where: cache read failed');
+    return null;
+  }
+}
+
+async function writeWhereStore(record) {
+  try {
+    const response = new Response(JSON.stringify(record), {
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': `public, max-age=${TRACK_STORE_SECONDS}`,
+      },
+    });
+    await caches.default.put(new Request(WHERE_CACHE_URL), response);
+  } catch (err) {
+    console.log('where: cache write failed');
+  }
+}
+
+async function fetchAprs(calls, apiKey) {
+  const url = new URL('https://api.aprs.fi/api/get');
+  url.searchParams.set('name', calls.join(','));
+  url.searchParams.set('what', 'loc');
+  url.searchParams.set('apikey', apiKey);
+  url.searchParams.set('format', 'json');
+  try {
+    const resp = await fetch(url, {
+      headers: {
+        'User-Agent': 'N6CBL.radio/1.0 (+https://n6cbl.radio/where/)',
+        Accept: 'application/json',
+      },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    });
+    if (!resp.ok) return { ok: false, error: `upstream HTTP ${resp.status}` };
+    let data;
+    try {
+      data = await resp.json();
+    } catch (err) {
+      return { ok: false, error: 'upstream not json' };
+    }
+    if (!data || data.result !== 'ok') {
+      logAprsFailure(data && data.description);
+      return { ok: false, error: 'upstream rejected the query' };
+    }
+    const entries = Array.isArray(data.entries) ? data.entries : [];
+    const points = [];
+    for (const entry of entries) {
+      const point = normalizeEntry(entry);
+      if (point) points.push(point);
+    }
+    return { ok: true, points };
+  } catch (err) {
+    if (err && err.name === 'TimeoutError') return { ok: false, error: 'upstream timeout' };
+    return { ok: false, error: 'upstream unreachable' };
+  }
+}
+
+function logAprsFailure(description) {
+  const text = String(description || '');
+  if (/auth/i.test(text)) console.log('where: aprs.fi authentication failed');
+  else if (/limit|quota|rate/i.test(text)) console.log('where: aprs.fi rate limit');
+  else console.log('where: aprs.fi query failed');
 }
 
 async function publishOwnerUpload(request, env) {

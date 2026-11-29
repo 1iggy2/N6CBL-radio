@@ -215,6 +215,7 @@ order; keep this list and that file in the same sequence.
 /log/              — QSO log: primary source of contact/session records
 /log/stats/        — analysis of the QSO log: maps, counts, WAS, bands, modes
 /log/atlas/        — QSO atlas: year-from-the-book map and season from the published QRZ log
+/where/            — live portable APRS position (N6CBL-7). Home geofence applied in the worker; unset secrets publish nothing
 /blog/             — posts: technical, radio, misc
 /station/          — my station: operator profile, hardware reviews, gear, modes, CW progress
 /qsl/              — QSL card: front artwork, card specification, confirmation routes, QSL reach of worked stations
@@ -230,6 +231,19 @@ until it has content: it shipped as a muted navigator row for long enough that
 the row was only advertising an empty promise. Add it back to `content/nav.json`
 — and here — in the same change that publishes the page.
 
+### /where/ home geofence
+
+`/api/where` is the only path that publishes an APRS position. `APRSFI_API_KEY`,
+`HOME_LAT`, `HOME_LON`, and `HOME_RADIUS_M` are Worker secrets, documented in
+the README. If the key or the geofence center is unset, the response carries no
+positions and the page shows "No recent beacon". Do not paste the DM03tu or
+Hermosa Beach coordinates from other pages into this path and call them the
+fence — those are a published grid and a weather point, not the apartment.
+Do not plot QSO-log operating positions here either: several sessions sit on
+the home grid, and `my_lat` / `my_lon` are grid centers, not GPS. Link
+[aprs.fi](https://aprs.fi/) itself. Do not link `aprs.fi/<callsign>` — that
+map is unfiltered and would show the apartment.
+
 ## File Layout
 
 ```
@@ -239,6 +253,8 @@ the row was only advertising an empty promise. Add it back to `content/nav.json`
 /log/index.html          — QSO log
 /log/stats/index.html    — QSO log analysis and stats
 /log/atlas/index.html    — QSO atlas: hops from the book plus a written season
+/where/index.html        — live portable APRS map; position JSON comes from the worker
+/where/where.js          — map and facts for /where/. No key, no geofence
 /station/index.html      — station reference and inventory
 /qsl/index.html          — QSL card reference; card artwork plus log-derived QSL reach
 /propagation/index.html  — live propagation dashboard (NOAA SWPC + Open-Meteo, client-fetched)
@@ -262,7 +278,8 @@ the row was only advertising an empty promise. Add it back to `content/nav.json`
 /images/qsl/             — QSL card artwork
 /images/blog/            — committed blog photos, grouped by post slug
 /data/                   — committed derived data (QRZ/POTA cron output)
-/worker.js               — Cloudflare Worker with assets passthrough and blog publisher
+/worker.js               — Cloudflare Worker: assets, blog publisher, space weather, APRS position
+/where-filter.js         — geofence and trail logic for /api/where. No I/O
 /wrangler.jsonc          — Workers deploy config
 /.github/workflows/      — QRZ/POTA cron, deploy automation, and PR checks
 /tests/                  — unittest suite for the log-processing scripts
@@ -287,6 +304,7 @@ regenerates static HTML so publishing does not require HTML surgery.
 
 ```
 python3 -m unittest discover -s tests   # log-processing unit tests
+node --test tests/where-filter.test.mjs # APRS geofence: home fixes never publish
 node scripts/build-chrome.js --check    # page chrome matches content/nav.json
 node scripts/build-blog.js              # regenerate blog/home output
 node scripts/check-widths.js            # viewport overflow sweep (needs Playwright)

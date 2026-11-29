@@ -24,6 +24,7 @@ alphabetically.
 | `/log/` | QSO log and contact records |
 | `/log/stats/` | QSO analysis and statistics |
 | `/log/atlas/` | QSO atlas: hops from the published book and a short season |
+| `/where/` | Live portable APRS position for the handheld. Home-area fixes are not shown |
 | `/blog/` | Posts |
 | `/station/` | My station: operator profile, hardware reviews, gear, modes |
 | `/qsl/` | QSL card: front artwork, card specification, confirmation routes, QSL reach of worked stations |
@@ -49,6 +50,64 @@ cd n6cbl-radio
 
 Content: All rights reserved, N6CBL.  
 Code/templates: MIT unless otherwise noted in the file.
+
+## Where's N6CBL — portable APRS
+
+`/where/` is the live map of the handheld beacon. The page asks the Worker for
+`/api/where`. The Worker calls the [aprs.fi API](https://aprs.fi/page/api)
+(`get`, `what=loc`) and caches the result. The browser never sees the API key.
+
+aprs.fi returns the latest fix only. A short trail is whatever this Worker has
+already fetched for a visitor, kept in the edge cache for up to 12 hours and
+48 points per callsign. Nothing polls aprs.fi on a schedule. A visitor's open
+tab refreshes about every 3 minutes, and only while the tab is visible. The
+same cache serves every visitor, so aprs.fi is queried at most once per 3
+minutes per datacenter. If the upstream fails, the Worker backs off (5 minutes,
+doubling, capped at 30) and keeps showing the last fix that is still inside
+the 12-hour window.
+
+Tracked callsigns default to `N6CBL-7` (the TH-D75A). Add another SSID, such as
+a future mobile `N6CBL-9`, by editing `APRS_CALLS` in `wrangler.jsonc` to a
+comma-separated list and deploying. That value is public configuration, not a
+secret.
+
+### Secrets
+
+Set these on the **Worker** `n6cbl-radio` (Settings → Variables and Secrets,
+type Secret), or with Wrangler from a checkout. They are not GitHub Actions
+secrets. The deploy workflow does not need them, and a later deploy leaves
+Worker secrets in place.
+
+| Name | Required | What it is |
+|---|---|---|
+| `APRSFI_API_KEY` | yes, to show a fix | aprs.fi API key, from the account page after signing up |
+| `HOME_LAT` | yes, to show a fix | Geofence center latitude, decimal degrees |
+| `HOME_LON` | yes, to show a fix | Geofence center longitude, decimal degrees |
+| `HOME_RADIUS_M` | no | Geofence radius in meters. Defaults to 1000 |
+
+Any fix inside that circle is dropped before the JSON is built. The center and
+the radius are not in the response and not in this repo. If `APRSFI_API_KEY`
+is missing, or `HOME_LAT` / `HOME_LON` are missing or not numbers, the page
+still builds and shows "No recent beacon" — it does not publish unfiltered
+positions. Size the radius to cover the apartment plus handheld GPS wander.
+The default is 1 km.
+
+Until the secrets are set, `/api/where` returns `"reason": "unconfigured"`.
+After they are set, a fix older than 12 hours, or a fix inside the geofence,
+is `"reason": "no-beacon"`.
+
+```sh
+npx wrangler secret put APRSFI_API_KEY
+npx wrangler secret put HOME_LAT
+npx wrangler secret put HOME_LON
+npx wrangler secret put HOME_RADIUS_M
+```
+
+Each command prompts for the value. Do not pass the value as an argument, and
+do not commit `.dev.vars`. For a local Worker (`npx wrangler dev`), copy
+`.dev.vars.example` to `.dev.vars` and fill it in. `.dev.vars` is gitignored.
+`python3 -m http.server` serves the page but not the Worker, so the feed stays
+empty in that preview.
 
 ## QRZ Logbook refresh
 
