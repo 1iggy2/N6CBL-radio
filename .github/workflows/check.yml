@@ -47,9 +47,13 @@ jobs:
         with:
           node-version: '22'
 
+      # 1.61 is the first release that installs Chromium on Ubuntu 26.04.
+      # ubuntu-latest moved there in November 2026; 1.56.1 stopped at
+      # "Playwright does not support chromium on ubuntu26.04-x64" and the
+      # overflow sweep never ran.
       - name: Install Playwright
         run: |
-          npm install --no-save playwright@1.56.1
+          npm install --no-save playwright@1.65.1
           npx playwright install --with-deps chromium
 
       - name: No horizontal overflow on any page
